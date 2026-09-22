@@ -18,6 +18,7 @@ export class FormyInputBase<T> {
   max?:number;
   error?:boolean;
   url?:string;
+  visible?:boolean;
   constructor(options: {
       value?: T,
       key?: string,
@@ -36,6 +37,7 @@ export class FormyInputBase<T> {
     this.order = options.order === undefined ? 1 : options.order;
     this.controlType = options.controlType || '';
     this.pattern = options.pattern || '';
-    this.condition = options.condition || ''
+    this.condition = options.condition || '';
+    this.visible = true;
   }
 }

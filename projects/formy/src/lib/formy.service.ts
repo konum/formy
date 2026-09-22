@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormyInputBase } from './model/model';
-import { FormControl, Validators, FormGroup, FormArray } from '@angular/forms';
+import { FormControl, Validators, FormGroup, FormArray, ValidatorFn } from '@angular/forms';
 import { RunDvValidatorDirective, runDvValidator } from './validators/runDv-validator.directive';
 import { rutValidator } from './validators/rut-validator.directive';
 
@@ -11,29 +11,34 @@ export class FormyService {
 
   constructor() { }
 
+  validatorsFor(question: FormyInputBase<any>): ValidatorFn[] {
+    const validators = [];
+    if (!!question.min) {
+      validators.push(Validators.min(question.min));
+    }
+    if (!!question.max) {
+      validators.push(Validators.max(question.max));
+    }
+    if (question.required) {
+      if (question.controlType === 'checkbox')
+        validators.push(Validators.requiredTrue);
+      else
+        validators.push(Validators.required);
+    }
+    if (question.controlType === 'rut') {
+      validators.push(rutValidator);
+    }
+    if (question.controlType === 'email') {
+      validators.push(Validators.email);
+    }
+    return validators;
+  }
+
   toFormGroup(questions: FormyInputBase<string>[]) {
     let group: any = {};
 
     questions.forEach(question => {
-      const validators = [];
-      if (!!question.min) {
-        validators.push(Validators.min(question.min));
-      }
-      if (!!question.max) {
-        validators.push(Validators.max(question.max));
-      }
-      if (question.required) {
-        if (question.controlType === 'checkbox')
-          validators.push(Validators.requiredTrue);
-        else
-          validators.push(Validators.required);
-      }
-      if (question.controlType === 'rut') {
-        validators.push(rutValidator);
-      }
-      if (question.controlType === 'email') {
-        validators.push(Validators.email);
-      }
+      const validators = this.validatorsFor(question);
       if (question.controlType !== 'multiple') {
         group[question.key] = new FormControl(question.value || '', validators);
       } else {

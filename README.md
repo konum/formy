@@ -9,6 +9,7 @@
   * [Prerequisites](#prerequisites)
   * [Installation](#installation)
 * [Usage](#usage)
+* [Conditions](#conditions)
 * [Roadmap](#roadmap)
 * [Contributing](#contributing)
 * [License](#license)
@@ -92,6 +93,45 @@ lib-formy has to optiona inputs:
 - questionsJson: string with  array of FormyInputBase objects
 
 onSave event will return and array of FormyInputBase object.
+
+<!-- CONDITIONS -->
+## Conditions
+
+Every field accepts a `condition` string that decides whether it is shown. It is
+evaluated against the current value of the other fields, by key:
+
+```
+condition: "acepta=true AND edad>=18"
+```
+
+Comparison operators: `=` / `==`, `!=` / `<>`, `<`, `>`, `<=`, `>=`.
+Boolean operators: `AND` / `&&`, `OR` / `||`, `NOT` / `!`, plus parentheses.
+`AND` binds tighter than `OR`; keywords are case insensitive.
+
+```
+acepta = true
+ciudad = San Pedro                                  values need no quotes
+ciudad = 'PERAS AND NARANJAS'                       quote a value containing AND / OR
+motivo                                              a bare key tests for a non-empty value
+(acepta = true OR edad >= 18) AND NOT motivo        parentheses and negation
+```
+
+Notes:
+
+* If both sides are numbers the comparison is numeric (`escala >= 3` is true for `10`);
+  quote the value to compare as text (`codigo >= '9'`).
+* A `multiple` field holds the keys of the checked options: `=` tests membership
+  (`deps = Turismo`), and the relational operators compare how many are checked
+  (`deps >= 2`).
+* An empty value tests for an empty field (`motivo =`).
+* A malformed condition, or one referencing a key that does not exist, shows the
+  field and logs a warning. The editor flags both cases.
+* A hidden field's validators are dropped, so a hidden required field does not
+  block `form.valid`.
+
+`evaluateCondition(condition, values)` and `analyzeCondition(condition)` are
+exported if you need to evaluate or lint a condition yourself.
+
 
 <!-- ROADMAP -->
 ## Roadmap

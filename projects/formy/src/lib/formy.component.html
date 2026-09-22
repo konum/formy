@@ -2,7 +2,7 @@
   <form (ngSubmit)="onSubmit()" [formGroup]="form">
 
     <div *ngFor="let question of questions" style="width: 100%">
-      <app-formy-input [question]="question" [form]="form" *ngIf="checkCondition(question)"></app-formy-input>
+      <app-formy-input [question]="question" [form]="form" *ngIf="question.visible"></app-formy-input>
     </div>
 
 

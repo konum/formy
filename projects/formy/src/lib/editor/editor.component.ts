@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormyComponent } from '../formy.component';
+import { analyzeCondition } from '../model/condition';
 import { FormyInputBase } from '../model/model';
 @Component({
   selector: 'lib-formy-editor',
@@ -124,24 +125,19 @@ export class FormyEditorComponent implements OnInit {
         question.error = true;
         this.errors.set(`Clave ${question.key} duplicada`, question);
       }
-      //ya no validamos la condicion.
-    /*   if (!!question.condition) {
-        let igualdad='=';
-        if (question.condition.includes('<='))
-          igualdad = '<='
-        if (question.condition.includes('>='))
-          igualdad = '>='
-        const key = question.condition.split(igualdad)[0];
-        const value = question.condition.split(igualdad)[1];
-        if (this.questions.filter(p => p.key === key).length != 1) {
+      if (!!question.condition) {
+        const analysis = analyzeCondition(question.condition);
+        if (!analysis.valid) {
           question.error = true;
-          this.errors.set(`Falta el componente ${key}  de la condición "${question.condition}".`, question);
+          this.errors.set(`Condición inválida en ${question.key}: ${analysis.error}`, question);
         }
-        if (!value) {
-          question.error = true;
-          this.errors.set(`Falta un valor a la condición "${question.condition}"`, question);
-        }
-      } */
+        analysis.keys.forEach(key => {
+          if (questions.filter(p => p.key === key).length !== 1) {
+            question.error = true;
+            this.errors.set(`Falta el componente ${key} de la condición "${question.condition}".`, question);
+          }
+        });
+      }
 
       if (question.controlType === 'dropdown' && (!question.options || question.options.length === 0)) {
         question.error = true;

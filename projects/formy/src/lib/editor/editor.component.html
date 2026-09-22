@@ -192,13 +192,19 @@
           <label for="help">Condición</label>
           <input [(ngModel)]="question.condition" type="text" class="form-control" id="condition"
             aria-describedby="conditionHelp">
-          <small id="conditionHelp" class="form-text text-muted">Condición para que se muestre el campo. Acepta ==, <, >, <=, >=. Se pueden usar operadores lógicos && o AND, || u OR. 
-            También se pueden usar paréntesis para lógicas más complejas. Si el valor es una cadena se deben poner comillas simples. Ej: inputTexto=="valor". Ejemplos: </small>
-            <small id="conditionHelp" class="form-text text-muted">
-              inputTexto == "un valor" <br>
-              inputTexto == "un valor" AND inputCheckbox==true <br>
-              (inputTexto == "un valor" AND inputCheckbox==true) OR inputNumero>5 <br>
-            </small>
+          <small id="conditionHelp" class="form-text text-muted">
+            Condición para que se muestre el campo: <code>claveComponente=valor</code>.
+            Operadores: <code>=</code> <code>==</code> <code>!=</code> <code>&lt;</code> <code>&gt;</code>
+            <code>&lt;=</code> <code>&gt;=</code>. Se pueden combinar con
+            <code>AND</code> (o <code>&amp;&amp;</code>), <code>OR</code> (o <code>||</code>),
+            <code>NOT</code> y paréntesis. El valor no necesita comillas, salvo que contenga
+            las palabras AND u OR, o que sea un número que quieras comparar como texto.
+          </small>
+          <small class="form-text text-muted">
+            inputTexto = un valor <br>
+            inputTexto = "un valor" AND inputCheckbox = true <br>
+            (inputTexto = "un valor" AND inputCheckbox = true) OR inputNumero &gt; 5 <br>
+          </small>
         </div>
 
         <div class="custom-control custom-switch">

@@ -1,6 +1,8 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { FormArray, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { FormArray, FormGroup } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { FormyService } from './formy.service';
+import { ConditionValues, evaluateCondition } from './model/condition';
 import { FormyInputBase } from './model/model';
 
 @Component({
@@ -8,7 +10,7 @@ import { FormyInputBase } from './model/model';
   templateUrl: './formy.component.html',
   styleUrls: ['./formy.component.css']
 })
-export class FormyComponent implements OnInit, OnChanges {
+export class FormyComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input() questions: FormyInputBase<string>[];
   @Input() questionsJson: string;
@@ -17,6 +19,7 @@ export class FormyComponent implements OnInit, OnChanges {
   @Output() onChange: EventEmitter<any> = new EventEmitter();
   form: FormGroup;
   payLoad = '';
+  private changesSub: Subscription;
 
   constructor(private qcs: FormyService) { }
 
@@ -34,7 +37,16 @@ export class FormyComponent implements OnInit, OnChanges {
     if (this.disabled) {
       this.form.disable();
     }
-    this.form.valueChanges.subscribe(val => {
+    this.refreshVisibility();
+    this.listenChanges();
+  }
+
+  private listenChanges() {
+    if (!!this.changesSub) {
+      this.changesSub.unsubscribe();
+    }
+    this.changesSub = this.form.valueChanges.subscribe(val => {
+      this.refreshVisibility();
       if (this.form.valid) {
         this.questions.forEach(p => {
           if (p.controlType === 'multiple') {
@@ -70,64 +82,64 @@ export class FormyComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (!!this.questions) {
       this.form = this.qcs.toFormGroup(this.questions);
+      this.refreshVisibility();
+      this.listenChanges();
     }
   }
 
+  ngOnDestroy() {
+    if (!!this.changesSub) {
+      this.changesSub.unsubscribe();
+    }
+  }
 
-  evaluateLogicalExpression(expression, values) {
-    // Replace AND, OR with JavaScript logical operators
-    let formattedExpression = expression
-      .replace(/\s+/g, '') // Remove whitespace
-      .replace(/AND/g, '&&')
-      .replace(/OR/g, '||');
-    formattedExpression = formattedExpression
-      .replace(/<=/g, '<=') // Less than or equal
-      .replace(/>=/g, '>=') // Greater than or equal
-      .replace(/</g, '<') // Less than
-      .replace(/>/g, '>'); // Greater than
-    // Replace variables with their corresponding boolean values
-    for (const [key, value] of Object.entries(values)) {
-      const regex = new RegExp(`\\b${key}\\b`, 'g');
-      formattedExpression = formattedExpression.replace(regex, JSON.stringify(value));
+  /* Valores contra los que se evalúan las condiciones. Los campos 'multiple'
+     guardan la clave de la opción en control.name: el value del FormControl es
+     el "on" por defecto del navegador y no sirve para comparar. */
+  private conditionValues(): ConditionValues {
+    const values: ConditionValues = {};
+    this.questions.forEach(q => {
+      const ctrl = this.form.controls[q.key];
+      if (!ctrl) {
+        return; // clave ausente -> desconocida -> se muestra el campo
+      }
+      values[q.key] = q.controlType === 'multiple'
+        ? (ctrl as FormArray).controls.map((c: any) => c.name)
+        : ctrl.value;
+    });
+    return values;
+  }
+
+  private refreshVisibility() {
+    const values = this.conditionValues();
+    this.questions.forEach(q => {
+      const visible = !q.condition || !this.checkConditions
+        || evaluateCondition(q.condition, values);
+      if (visible !== q.visible) {
+        this.applyValidators(q, visible);
+      }
+      q.visible = visible;
+    });
+  }
+
+  /* Un campo oculto no debe bloquear form.valid. emitEvent:false evita reentrar
+     en el subscriber de valueChanges. */
+  private applyValidators(question: FormyInputBase<any>, visible: boolean) {
+    const ctrl = this.form.controls[question.key];
+    if (!ctrl) {
+      return;
     }
-    // Evaluate the expression safely
-    try {
-      return Function('"use strict";return (' + formattedExpression + ')')();
-    } 
-    catch {
-      console.log('Malformed expression or values: ' + expression)
-      console.log(values);
-      return true;
-    }
+    ctrl.setValidators(visible ? this.qcs.validatorsFor(question) : null);
+    ctrl.updateValueAndValidity({ emitEvent: false });
   }
 
   checkCondition(question: FormyInputBase<any>) {
     if (!question.condition || !this.checkConditions) {
       return true;
     }
-
-
-    const values = {};
-    this.questions.forEach(p => {
-      if (!!this.form.controls[p.key].value){
-        values[p.key] = this.form.controls[p.key].value;
-      }else{
-        values[p.key] = undefined;
-      }
-    });
-    let meetCondition = this.evaluateLogicalExpression(question.condition, values);
-    if (!meetCondition) {
-      this.form.controls[question.key].setValidators(null);
-      this.form.controls[question.key].updateValueAndValidity();
-      return false;
-    } else {
-      if (question.required) {
-        this.form.controls[question.key].setValidators(Validators.required);
-        this.form.controls[question.key].updateValueAndValidity();
-      }
-      return true;
-    }
+    return evaluateCondition(question.condition, this.conditionValues());
   }
+
   onSubmit() {
     this.payLoad = JSON.stringify(this.form.getRawValue());
   }

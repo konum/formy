@@ -1,21 +1,22 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SumaryComponent } from './sumary.component';
+import { FormySumaryComponent } from './sumary.component';
 
-describe('SumaryComponent', () => {
-  let component: SumaryComponent;
-  let fixture: ComponentFixture<SumaryComponent>;
+describe('FormySumaryComponent', () => {
+  let component: FormySumaryComponent;
+  let fixture: ComponentFixture<FormySumaryComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SumaryComponent ]
+      declarations: [ FormySumaryComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SumaryComponent);
+    fixture = TestBed.createComponent(FormySumaryComponent);
     component = fixture.componentInstance;
+    component.answers = [];
     fixture.detectChanges();
   });
 

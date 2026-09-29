@@ -3,6 +3,7 @@ import { FormyComponent } from '../formy.component';
 import { analyzeCondition } from '../model/condition';
 import { FormyInputBase } from '../model/model';
 @Component({
+  standalone: false,
   selector: 'lib-formy-editor',
   templateUrl: './editor.component.html',
   styleUrls: ['./editor.component.css']

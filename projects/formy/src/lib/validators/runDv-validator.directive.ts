@@ -3,6 +3,7 @@ import { NG_VALIDATORS, ValidatorFn, AbstractControl, FormControlDirective, Form
 import { rutValidate } from './rut-helper';
 
 @Directive({
+  standalone: false,
   selector: '[runDvValidator]',
   providers: [
     { provide: NG_VALIDATORS, useExisting: RunDvValidatorDirective, multi: true }

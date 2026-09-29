@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'app-sumary',
   templateUrl: './sumary.component.html',
   styleUrls: ['./sumary.component.css']

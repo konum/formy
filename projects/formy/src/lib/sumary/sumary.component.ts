@@ -9,6 +9,7 @@ interface SumaryQuestion {
   answers: Map<string, number>
 }
 @Component({
+  standalone: false,
   selector: 'lib-formy-sumary',
   templateUrl: './sumary.component.html',
   styleUrls: ['./sumary.component.css']

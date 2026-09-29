@@ -6,6 +6,7 @@ import { ConditionValues, evaluateCondition } from './model/condition';
 import { FormyInputBase } from './model/model';
 
 @Component({
+  standalone: false,
   selector: 'lib-formy',
   templateUrl: './formy.component.html',
   styleUrls: ['./formy.component.css']

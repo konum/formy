@@ -4,6 +4,7 @@ import { FormyInputBase } from '../model/model';
 
 
 @Component({
+  standalone: false,
   selector: 'app-formy-input',
   templateUrl: './formy-input.component.html',
   styleUrls: ['./formy-input.component.css']

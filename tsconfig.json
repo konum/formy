@@ -5,16 +5,12 @@
     "outDir": "./dist/out-tsc",
     "sourceMap": true,
     "declaration": false,
-    "module": "es2015",
-    "moduleResolution": "node",
-    "emitDecoratorMetadata": true,
+    "module": "ES2022",
+    "moduleResolution": "bundler",
     "experimentalDecorators": true,
-    "target": "ES2015",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
+    "target": "ES2022",
     "lib": [
-      "es2017",
+      "ES2022",
       "dom"
     ],
     "paths": {
@@ -24,6 +20,8 @@
       "ngFormy/*": [
         "dist/formy/*"
       ]
-    }
+    },
+    "skipLibCheck": true,
+    "useDefineForClassFields": false
   }
 }

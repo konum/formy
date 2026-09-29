@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormyInputBase } from 'projects/formy/src/public_api';
 
 @Component({
+  standalone: false,
   selector: 'app-editor',
   templateUrl: './editor.component.html',
   styleUrls: ['./editor.component.css']

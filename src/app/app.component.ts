@@ -3,6 +3,7 @@ import { FormyInputBase } from 'projects/formy/src/public_api';
 import { TestBed } from '@angular/core/testing';
 
 @Component({
+  standalone: false,
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']

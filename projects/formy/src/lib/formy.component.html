@@ -1,15 +1,22 @@
-<div *ngIf="questions" class="questions">
-  <form (ngSubmit)="onSubmit()" [formGroup]="form">
-
-    <div *ngFor="let question of questions" style="width: 100%">
-      <app-formy-input [question]="question" [form]="form" *ngIf="question.visible"></app-formy-input>
-    </div>
-
-
-    <div *ngIf="!!form.errors"  class="alert alert-warning">
-      <div *ngIf="form.errors?.runDvValidator && (form.touched || form.dirty)">
-        El RUN y el DV no son válidos.
-      </div>
-    </div>
-  </form>
-</div>
+@if (questions) {
+  <div class="questions">
+    <form (ngSubmit)="onSubmit()" [formGroup]="form">
+      @for (question of questions; track question.key) {
+        <div style="width: 100%">
+          @if (question.visible) {
+            <app-formy-input [question]="question" [form]="form"></app-formy-input>
+          }
+        </div>
+      }
+      @if (!!form.errors) {
+        <div  class="alert alert-warning">
+          @if (form.errors?.runDvValidator && (form.touched || form.dirty)) {
+            <div>
+              El RUN y el DV no son válidos.
+            </div>
+          }
+        </div>
+      }
+    </form>
+  </div>
+}

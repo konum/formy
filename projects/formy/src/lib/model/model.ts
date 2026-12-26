@@ -1,3 +1,13 @@
+export type FormyTableColumnType = 'textbox' | 'number' | 'date' | 'time' | 'dropdown' | 'checkbox';
+
+export interface FormyTableColumn {
+  key: string;
+  label: string;
+  controlType: FormyTableColumnType;
+  required?: boolean;
+  options?: {key: string, value: any}[];
+}
+
 export class FormyInputBase<T> {
   value: T;
   key: string;
@@ -19,6 +29,8 @@ export class FormyInputBase<T> {
   error?:boolean;
   url?:string;
   visible?:boolean;
+  /* Solo para controlType 'table'. min/max se usan como mínimo/máximo de filas. */
+  columns?: FormyTableColumn[];
   constructor(options: {
       value?: T,
       key?: string,

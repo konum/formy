@@ -58,6 +58,9 @@
                 </div> -->
                 Las respuestas de texto no están disponibles en el modo resumen.
             </div>
+            <div *ngSwitchCase="'table'">
+                Las respuestas de tabla no están disponibles en el modo resumen.
+            </div>
             <div *ngSwitchCase="'hour'">
                 <!--  <div *ngFor="let opt of question.value.answers | keyvalue">
                      <span>{{opt.key}}</span><span *ngIf="opt.value"> - {{opt.value}}</span>

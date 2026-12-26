@@ -1,22 +1,17 @@
 @if (questions) {
-  <div class="questions">
-    <form (ngSubmit)="onSubmit()" [formGroup]="form">
-      @for (question of questions; track question.key) {
-        <div style="width: 100%">
-          @if (question.visible) {
-            <app-formy-input [question]="question" [form]="form"></app-formy-input>
-          }
-        </div>
+  <form class="fy-form" (ngSubmit)="onSubmit()" [formGroup]="form">
+    @if (hasRequired) {
+      <p class="fy-legend">Los campos con <span class="fy-legend-mark">*</span> son obligatorios.</p>
+    }
+    @for (question of questions; track question.key) {
+      @if (question.visible) {
+        <app-formy-input [question]="question" [form]="form"></app-formy-input>
       }
-      @if (!!form.errors) {
-        <div  class="alert alert-warning">
-          @if (form.errors?.runDvValidator && (form.touched || form.dirty)) {
-            <div>
-              El RUN y el DV no son válidos.
-            </div>
-          }
-        </div>
-      }
-    </form>
-  </div>
+    }
+    @if (form.errors?.runDvValidator && (form.touched || form.dirty)) {
+      <div class="fy-form-error" role="alert">
+        <fy-icon name="warning" /> El RUN y el DV no son válidos.
+      </div>
+    }
+  </form>
 }

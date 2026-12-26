@@ -67,6 +67,11 @@ export class FormyComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  get hasRequired(): boolean {
+    return !this.disabled && this.questions.some(q => q.visible
+      && (q.required || q.controlType === 'table' && q.columns?.some(c => c.required)));
+  }
+
   checkForm() {
     this.form.markAllAsTouched();
     return this.form.valid;
@@ -132,6 +137,15 @@ export class FormyComponent implements OnInit, OnChanges, OnDestroy {
     }
     ctrl.setValidators(visible ? this.qcs.validatorsFor(question) : null);
     ctrl.updateValueAndValidity({ emitEvent: false });
+    /* Las celdas obligatorias de una tabla invalidan el form aunque el FormArray
+       no tenga validadores: oculta, se deshabilita entera. */
+    if (question.controlType === 'table') {
+      if (!visible) {
+        ctrl.disable({ emitEvent: false });
+      } else if (!this.disabled) {
+        ctrl.enable({ emitEvent: false });
+      }
+    }
   }
 
   checkCondition(question: FormyInputBase<any>) {

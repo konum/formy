@@ -1,93 +1,200 @@
-<div [formGroup]="form" style="margin-top: 10px">
-
-  <div [ngSwitch]="question.controlType" class="form-group">
-
-    <label [attr.for]="question.key"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}"
-      *ngIf="question.controlType !== 'separator' && question.controlType !== 'checkbox' && question.controlType !== 'image'">{{question.label + (question.required?'*':'')}}</label>
-
-    <input *ngSwitchCase="'textbox'" [formControlName]="question.key" [id]="question.key" [type]="question.type"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}"
-      [pattern]="question.pattern" style="width: 100%" class="form-control">
-
-    <input *ngSwitchCase="'rut'" [formControlName]="question.key" [id]="question.key" [type]="question.type"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}"
-      style="width: 100%" class="form-control">
-
-    <input *ngSwitchCase="'email'" [formControlName]="question.key" [id]="question.key" [type]="question.type"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}"
-      style="width: 100%" class="form-control">
-
-    <input *ngSwitchCase="'number'" [formControlName]="question.key" [id]="question.key" [type]="'number'"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}"
-      [min]="question.min" [max]="question.max" style="width: 100%" class="form-control">
-
-    <input *ngSwitchCase="'date'" [formControlName]="question.key" [id]="question.key" [type]="'date'"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}"
-      style="width: 100%" class="form-control">
-
-    <input *ngSwitchCase="'time'" [formControlName]="question.key" [id]="question.key" [type]="'time'"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}"
-      style="width: 100%" class="form-control">
-
-
-    <textarea *ngSwitchCase="'textboxarea'" [formControlName]="question.key" [id]="question.key" style="width: 100%"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}"
-      rows="4" class="form-control"> </textarea>
-
-    <select [id]="question.key" *ngSwitchCase="'dropdown'" [formControlName]="question.key" style="width: 100%"
-      class="custom-select"
-      [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}">
-      <option *ngFor="let opt of question.options" [value]="opt.key">{{opt.key}}</option>
-    </select>
-  
-    <img *ngSwitchCase="'image'" [src]="question.url" style="width: 100%">
-
-    <div *ngSwitchCase="'scale'">
-      <div class="custom-control custom-radio custom-control-inline" *ngFor="let num of numbers()">
-        <input type="radio" value="{{num}}" id="{{question.key + num}}" [formControlName]="question.key"
-          class="custom-control-input">
-        <label class="custom-control-label" for="{{question.key + num}}">{{num}}</label>
+<div [formGroup]="form" class="fy-field" [class.fy-field-invalid]="invalid">
+  @switch (question.controlType) {
+    @case ('separator') {
+      <div class="fy-separator">
+        <h3>{{question.label}}</h3>
       </div>
-    </div>
+    }
 
+    @case ('text') {
+      <div class="fy-text">
+        @if (question.label) {
+          <strong>{{question.label}}</strong>
+        }
+        <p>{{question.text}}</p>
+      </div>
+    }
 
-    <div *ngSwitchCase="'multiple'">
-      <div *ngFor="let data of options; let i=index"  class="custom-control custom-checkbox" >
-        <input  [id]="question.key+i" type="checkbox" class="custom-control-input"  [checked]="data.value" (change)="onCheckboxChange(data.name,$event)" />
-        <label [attr.for]="question.key+i" class="custom-control-label">
-          {{data.name}}
+    @case ('image') {
+      <img class="fy-image" [src]="question.url" [alt]="question.label || ''">
+    }
+
+    @case ('checkbox') {
+      <label class="fy-choice" [class.is-invalid]="invalid">
+        <input type="checkbox" [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy">
+        <span>{{question.label}}@if (question.required) {<span class="fy-required" aria-hidden="true">*</span>}</span>
+      </label>
+      @if (!!question.placeholder) {
+        <small class="fy-help fy-help-below" [id]="uid + '-help'">{{question.placeholder}}</small>
+      }
+    }
+
+    @default {
+      @if (isGroup) {
+        <span class="fy-label" [id]="uid + '-label'">
+          {{question.label}}@if (question.required) {<span class="fy-required" aria-hidden="true">*</span><span class="sr-only"> (obligatorio)</span>}
+        </span>
+      } @else {
+        <label class="fy-label" [attr.for]="question.key">
+          {{question.label}}@if (question.required) {<span class="fy-required" aria-hidden="true">*</span>}
         </label>
-      </div>
+      }
+      @if (!!question.placeholder) {
+        <small class="fy-help" [id]="uid + '-help'">{{question.placeholder}}</small>
+      }
+
+      @switch (question.controlType) {
+        @case ('textbox') {
+          <input [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy" [type]="question.type"
+            [pattern]="question.pattern" class="form-control" [class.is-invalid]="invalid">
+        }
+        @case ('rut') {
+          <input [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy" [type]="question.type"
+            class="form-control fy-short" placeholder="12345678-9" [class.is-invalid]="invalid">
+        }
+        @case ('email') {
+          <input [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy" type="email"
+            class="form-control" placeholder="nombre@dominio.cl" [class.is-invalid]="invalid">
+        }
+        @case ('number') {
+          <input [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy" type="number"
+            [min]="question.min" [max]="question.max" class="form-control fy-short" [class.is-invalid]="invalid">
+        }
+        @case ('date') {
+          <input [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy" type="date"
+            class="form-control fy-short" [class.is-invalid]="invalid">
+        }
+        @case ('time') {
+          <input [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy" type="time"
+            class="form-control fy-short" [class.is-invalid]="invalid">
+        }
+        @case ('textboxarea') {
+          <textarea [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy" rows="4"
+            class="form-control" [class.is-invalid]="invalid"></textarea>
+        }
+        @case ('dropdown') {
+          <select [formControlName]="question.key" [id]="question.key"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy"
+            class="custom-select" [class.is-invalid]="invalid">
+            <option value="" disabled>Selecciona una opción</option>
+            @for (opt of question.options; track $index) {
+              <option [value]="opt.key">{{opt.key}}</option>
+            }
+          </select>
+        }
+        @case ('scale') {
+          <div class="fy-scale" role="radiogroup" [attr.aria-labelledby]="uid + '-label'"
+            [attr.aria-required]="question.required || null" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="describedBy">
+            @for (num of numbers(); track num) {
+              <label class="fy-scale-item">
+                <input type="radio" value="{{num}}" id="{{question.key + num}}" [formControlName]="question.key">
+                <span>{{num}}</span>
+              </label>
+            }
+          </div>
+        }
+        @case ('multiple') {
+          <div class="fy-choices" role="group" [attr.aria-labelledby]="uid + '-label'"
+            [attr.aria-describedby]="describedBy">
+            @for (data of options; track $index; let i = $index) {
+              <label class="fy-choice" [class.is-invalid]="invalid">
+                <input [id]="question.key + i" type="checkbox" [checked]="data.value"
+                  (change)="onCheckboxChange(data.name, $event)">
+                <span>{{data.name}}</span>
+              </label>
+            }
+          </div>
+        }
+        @case ('table') {
+          <div class="fy-table-wrap" [class.is-invalid]="invalid" [formArrayName]="question.key">
+            <table class="table table-sm fy-table" [attr.aria-labelledby]="uid + '-label'"
+              [attr.aria-describedby]="describedBy">
+              <thead>
+                <tr>
+                  @for (col of question.columns; track col.key) {
+                    <th scope="col">
+                      {{col.label}}@if (col.required && col.controlType !== 'checkbox') {<span class="fy-required" aria-hidden="true">*</span>}
+                    </th>
+                  }
+                  @if (canRemoveRow) {
+                    <th scope="col" class="fy-table-actions"><span class="sr-only">Acciones</span></th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows.controls; track row; let i = $index) {
+                  <tr [formGroupName]="i">
+                    @for (col of question.columns; track col.key) {
+                      <td [class.fy-table-check]="col.controlType === 'checkbox'">
+                        @switch (col.controlType) {
+                          @case ('dropdown') {
+                            <select [formControlName]="col.key" class="custom-select custom-select-sm"
+                              [attr.aria-label]="cellLabel(col, i)" [attr.aria-required]="col.required || null"
+                              [attr.aria-invalid]="cellInvalid(i, col.key) || null" [class.is-invalid]="cellInvalid(i, col.key)">
+                              @for (opt of col.options; track $index) {
+                                <option [value]="opt.key">{{opt.key}}</option>
+                              }
+                            </select>
+                          }
+                          @case ('checkbox') {
+                            <input [formControlName]="col.key" type="checkbox" [attr.aria-label]="cellLabel(col, i)">
+                          }
+                          @case ('number') {
+                            <input [formControlName]="col.key" type="number" class="form-control form-control-sm"
+                              [attr.aria-label]="cellLabel(col, i)" [attr.aria-required]="col.required || null"
+                              [attr.aria-invalid]="cellInvalid(i, col.key) || null" [class.is-invalid]="cellInvalid(i, col.key)">
+                          }
+                          @case ('date') {
+                            <input [formControlName]="col.key" type="date" class="form-control form-control-sm"
+                              [attr.aria-label]="cellLabel(col, i)" [attr.aria-required]="col.required || null"
+                              [attr.aria-invalid]="cellInvalid(i, col.key) || null" [class.is-invalid]="cellInvalid(i, col.key)">
+                          }
+                          @case ('time') {
+                            <input [formControlName]="col.key" type="time" class="form-control form-control-sm"
+                              [attr.aria-label]="cellLabel(col, i)" [attr.aria-required]="col.required || null"
+                              [attr.aria-invalid]="cellInvalid(i, col.key) || null" [class.is-invalid]="cellInvalid(i, col.key)">
+                          }
+                          @default {
+                            <input [formControlName]="col.key" type="text" class="form-control form-control-sm"
+                              [attr.aria-label]="cellLabel(col, i)" [attr.aria-required]="col.required || null"
+                              [attr.aria-invalid]="cellInvalid(i, col.key) || null" [class.is-invalid]="cellInvalid(i, col.key)">
+                          }
+                        }
+                      </td>
+                    }
+                    @if (canRemoveRow) {
+                      <td class="fy-table-actions">
+                        <button type="button" (click)="removeRow(i)" class="btn btn-sm btn-outline-danger fy-icon-btn"
+                          title="Eliminar fila" [attr.aria-label]="'Eliminar fila ' + (i + 1)"><fy-icon name="trash" /></button>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (canAddRow) {
+            <button type="button" (click)="addRow()" class="btn btn-sm btn-outline-primary fy-add-row">
+              <fy-icon name="plus" /> Agregar fila
+            </button>
+          }
+        }
+      }
+    }
+  }
+
+  @if (invalid) {
+    <div class="fy-error" role="alert" [id]="uid + '-error'">
+      <fy-icon name="warning" />
+      <span>{{errorMessages[0]}}</span>
     </div>
-
-    <div *ngSwitchCase="'separator'" style="margin-top: 10px; font-size: 16px">
-      <span style="font-weight: bold">{{question.label}}</span>
-    </div>
-
-    <div *ngSwitchCase="'text'">
-      <span>{{question.text}}</span>
-    </div>
-
-    <small id="helpHelp" class="form-text text-muted" *ngIf="!!question.placeholder">{{question.placeholder}}</small>
-  </div>
-
-
-  <div class="custom-control custom-checkbox" *ngIf="question.controlType === 'checkbox'">
-    <input [formControlName]="question.key" [id]="question.key" type="checkbox" class="custom-control-input" 
-    [ngClass]="{'is-invalid': !!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched}">
-    <label [attr.for]="question.key" class="custom-control-label">{{question.label + (question.required?'*':'')}}</label>
-  </div>
-
-
-  <div
-    *ngIf="!!form.controls[question.key] && form.controls[question.key].errors && form.controls[question.key].touched"
-    class="error">
-    <div [hidden]="!form.controls[question.key].errors.required">{{question.label}} requerido</div>
-    <div [hidden]="!form.controls[question.key].errors.pattern">{{question.label}} incorrecto</div>
-    <div [hidden]="!form.controls[question.key].errors.min">Valor mínimo {{question.min}}</div>
-    <div [hidden]="!form.controls[question.key].errors.max">Valor máximo {{question.max}}</div>
-    <div [hidden]="!form.controls[question.key].errors.rutValidator">Rut inválido</div>
-    <div [hidden]="!form.controls[question.key].errors.email">Correo inválido</div>
-  </div>
+  }
 </div>

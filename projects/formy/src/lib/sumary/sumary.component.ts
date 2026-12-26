@@ -84,6 +84,8 @@ export class FormySumaryComponent implements OnInit, OnChanges {
           }
         }); ``
         break;
+      case 'table':
+        break;
       default:
         sumaryQuestion.answers.set(answer.value, null);
         break;
@@ -115,6 +117,8 @@ export class FormySumaryComponent implements OnInit, OnChanges {
           ret.set(`${i}`, 0);
           i++;
         }
+        break;
+      case 'table':
         break;
       default:
         ret.set(question.value, null);

@@ -1,14 +1,283 @@
 @import '../bootstrap.min.css';
 
-
-.error{
-  width: 100%;
-  margin-top: .25rem;
-  font-size: 80%;
-  color: #dc3545;
+/* Mismos tokens que el editor. Se sobreescriben con --fy-* en cualquier ancestro. */
+:host {
+  --_primary: var(--fy-primary, #007bff);
+  --_primary-soft: var(--fy-primary-soft, #e7f1ff);
+  --_danger: var(--fy-danger, #dc3545);
+  --_border: var(--fy-border, #e2e5ea);
+  --_muted: var(--fy-muted, #6b7280);
+  --_bg: var(--fy-bg, #f6f7f9);
+  --_surface: var(--fy-surface, #fff);
+  --_text: var(--fy-text, #1f2937);
+  --_radius: var(--fy-radius, 8px);
   display: block;
+  color: var(--_text);
 }
 
-.is-invalid{
-  color: #dc3545;
+.fy-label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+  font-size: .95rem;
+}
+
+.fy-required {
+  margin-left: 2px;
+  color: var(--_danger);
+}
+
+.fy-help {
+  display: block;
+  margin: -2px 0 6px;
+  font-size: .82rem;
+  color: var(--_muted);
+}
+
+.fy-help-below {
+  margin: 4px 0 0;
+}
+
+.fy-field-invalid .fy-label {
+  color: var(--_danger);
+}
+
+/* ---------- Controles ---------- */
+
+.form-control,
+.custom-select {
+  border-color: var(--_border);
+  border-radius: 6px;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.form-control:focus,
+.custom-select:focus {
+  border-color: var(--_primary);
+  box-shadow: 0 0 0 3px var(--_primary-soft);
+}
+
+.form-control.is-invalid,
+.custom-select.is-invalid {
+  border-color: var(--_danger);
+}
+
+.form-control.is-invalid:focus,
+.custom-select.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, .15);
+}
+
+textarea.form-control {
+  min-height: 96px;
+  resize: vertical;
+}
+
+/* Campos de contenido corto: no ocupan todo el ancho en pantallas grandes. */
+.fy-short {
+  max-width: 280px;
+}
+
+/* ---------- Checkbox / selección múltiple ---------- */
+
+.fy-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fy-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--_border);
+  border-radius: 6px;
+  background: var(--_surface);
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.fy-choice:hover {
+  border-color: #c3cad3;
+}
+
+.fy-choice:has(input:checked) {
+  border-color: var(--_primary);
+  background: var(--_primary-soft);
+}
+
+.fy-choice:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px var(--_primary-soft);
+}
+
+.fy-choice.is-invalid {
+  border-color: var(--_danger);
+}
+
+.fy-choice input,
+.fy-table input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--_primary);
+  cursor: pointer;
+}
+
+/* ---------- Escala ---------- */
+
+.fy-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fy-scale-item {
+  position: relative;
+  margin: 0;
+}
+
+.fy-scale-item input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.fy-scale-item span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--_border);
+  border-radius: 6px;
+  background: var(--_surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.fy-scale-item:hover span {
+  border-color: var(--_primary);
+  color: var(--_primary);
+}
+
+.fy-scale-item input:checked + span {
+  border-color: var(--_primary);
+  background: var(--_primary);
+  color: #fff;
+}
+
+.fy-scale-item input:focus-visible + span {
+  box-shadow: 0 0 0 3px var(--_primary-soft);
+}
+
+.fy-field-invalid .fy-scale-item span {
+  border-color: var(--_danger);
+}
+
+/* ---------- Contenido estático ---------- */
+
+.fy-separator {
+  margin-top: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--_border);
+}
+
+.fy-separator h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.fy-text {
+  padding: 10px 14px;
+  border-left: 3px solid var(--_primary);
+  border-radius: 0 6px 6px 0;
+  background: var(--_bg);
+}
+
+.fy-text strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.fy-text p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.fy-image {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--_radius);
+}
+
+/* ---------- Tabla ---------- */
+
+.fy-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+}
+
+.fy-table-wrap.is-invalid {
+  border-color: var(--_danger);
+}
+
+.fy-table {
+  margin: 0;
+}
+
+.fy-table th {
+  border-top: 0;
+  border-bottom: 1px solid var(--_border);
+  background: var(--_bg);
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fy-table td {
+  min-width: 120px;
+  border-top-color: var(--_border);
+  vertical-align: middle;
+}
+
+.fy-table .fy-table-check {
+  min-width: 60px;
+  text-align: center;
+}
+
+.fy-table .fy-table-actions {
+  width: 1%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.fy-icon-btn,
+.fy-add-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fy-add-row {
+  margin-top: 8px;
+}
+
+/* ---------- Errores ---------- */
+
+.fy-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: .82rem;
+  color: var(--_danger);
 }

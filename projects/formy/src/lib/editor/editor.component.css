@@ -1,103 +1,616 @@
 @import '../bootstrap.min.css';
 
-.editor{
-  width: 800px;
-  margin: auto;
-  margin-top: 10px;
-  font-family: Arial;
+/* Tokens sobreescribibles con --fy-* en cualquier ancestro: lib-formy-editor { --fy-primary: ... } */
+:host {
+  --_primary: var(--fy-primary, #007bff);
+  --_primary-soft: var(--fy-primary-soft, #e7f1ff);
+  --_danger: var(--fy-danger, #dc3545);
+  --_danger-soft: var(--fy-danger-soft, #fef2f2);
+  --_success: var(--fy-success, #15803d);
+  --_success-soft: var(--fy-success-soft, #f0fdf4);
+  --_border: var(--fy-border, #e2e5ea);
+  --_muted: var(--fy-muted, #6b7280);
+  --_bg: var(--fy-bg, #f6f7f9);
+  --_surface: var(--fy-surface, #fff);
+  --_radius: var(--fy-radius, 8px);
+  --_shadow: var(--fy-shadow, 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08));
+  --_toolbar-height: var(--fy-toolbar-height, 58px);
+  display: block;
 }
 
-.header{
-display: flex;
-border-bottom: 1px solid #d9d9d9;
-margin-bottom: 10px;
-padding-bottom: 7px;
+.fy-editor {
+  max-width: 1200px;
+  width: 100%;
+  margin: 10px auto;
+  font-family: inherit;
+  background: var(--_bg);
+  border-radius: var(--_radius);
+  padding: 0 16px 16px;
 }
 
-.label{
- width: 100%;
-}
+/* ---------- Toolbar ---------- */
 
-.type{
-  width: 40%;
-}
-
-
-.options{
-  border-bottom: 1px solid #d9d9d9;
-  margin-bottom: 10px;
-  padding-bottom: 7px;
-}
-
-.regexHelp:hover{
-  text-decoration: underline !important;
-  cursor: pointer;
-}
-
-.component{
+.fy-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
-  border-bottom: 1px solid #d9d9d9;
-  margin-bottom: 10px;
-  padding-bottom: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--_toolbar-height);
+  padding: 10px 0;
+  margin-bottom: 12px;
+  background: var(--_bg);
+  border-bottom: 1px solid var(--_border);
 }
 
-.properties{
-  display: table; width: 100%;
-  border-bottom: 1px solid #d9d9d9;
-  margin-bottom: 10px;
-  padding-bottom: 7px;
+.fy-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.question{
-  border: 1px solid #cacaca;
-  padding: 13px;
-  margin-bottom: 11px;
-  -webkit-box-shadow: 9px 11px 17px -8px rgba(0,0,0,0.75);
-  -moz-box-shadow: 9px 11px 17px -8px rgba(0,0,0,0.75);
-  box-shadow: 9px 11px 17px -18px rgba(0,0,0,0.75);
-  border-radius: 5px;
+.fy-toolbar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
+.fy-switch {
+  margin-left: 8px;
+  user-select: none;
+}
 
-.errors {
-  padding: 2px;
-  background-color: #ffe399;
+.fy-mode-label {
   font-weight: 600;
-  border-radius: 5px;
-  width: 60%;
-  margin: auto;
-  color: #4d4d4d;
-  font-size: 12px;
-  text-align: center;
+  color: var(--_muted);
 }
 
-
-.selected{
-  border-left: 5px solid #17a2b8;
+.fy-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
 }
 
-.question-error{
-  border-left: 5px solid #e73d3d;
+.fy-status-ok {
+  color: var(--_success);
+  background: var(--_success-soft);
 }
 
-.error{
+.fy-status-error {
+  color: var(--_danger);
+  background: var(--_danger-soft);
+}
+
+.fy-dropdown {
+  position: relative;
+}
+
+.fy-type-menu {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Errores ---------- */
+
+.fy-errors {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #f59e0b;
+  border-radius: var(--_radius);
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.fy-errors-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+.fy-errors ul {
+  margin: 6px 0 0;
+  padding-left: 22px;
+}
+
+.fy-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
   cursor: pointer;
-  margin-bottom: 3px;
 }
 
-.error:hover{
-  font-weight: bold;
+.fy-link:hover {
+  text-decoration: underline;
 }
 
-.toolbar{
-/*   top: 0px;
-  left: calc(50% - 350px) ;
-  width: 700px; */
-  border: 1px solid #cacaca;
+/* ---------- Layout ---------- */
+
+.fy-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 16px;
+  align-items: start;
+}
+
+.fy-workspace.fy-narrow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fy-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fy-panel-col {
+  position: sticky;
+  top: calc(var(--_toolbar-height) + 12px);
+  max-height: calc(100vh - var(--_toolbar-height) - 24px);
+  overflow-y: auto;
+}
+
+/* ---------- Tarjetas ---------- */
+
+.fy-card {
+  position: relative;
+  padding: 10px 14px 12px;
+  background: var(--_surface);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  box-shadow: var(--_shadow);
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, opacity .15s;
+}
+
+.fy-card:hover {
+  border-color: #c7cdd6;
+}
+
+.fy-card.fy-selected {
+  border-color: var(--_primary);
+  box-shadow: 0 0 0 3px var(--_primary-soft), var(--_shadow);
+}
+
+.fy-card.fy-has-error {
+  border-left: 4px solid var(--_danger);
+}
+
+.fy-card.fy-dragging {
+  opacity: .4;
+}
+
+.fy-card.fy-drop-before::before,
+.fy-card.fy-drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--_primary);
+}
+
+.fy-card.fy-drop-before::before {
+  top: -7px;
+}
+
+.fy-card.fy-drop-after::after {
+  bottom: -7px;
+}
+
+.fy-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: .8rem;
+  color: var(--_muted);
+}
+
+.fy-grip {
+  display: inline-flex;
   padding: 2px;
-  margin-bottom: 11px;
-  -webkit-box-shadow: 9px 11px 17px -8px rgba(0,0,0,0.75);
-  -moz-box-shadow: 9px 11px 17px -8px rgba(0,0,0,0.75);
-  box-shadow: 9px 11px 17px -18px rgba(0,0,0,0.75);
-  border-radius: 5px;
+  margin-left: -6px;
+  border-radius: 4px;
+  cursor: grab;
+  color: #9ca3af;
+}
+
+.fy-grip:hover {
+  background: var(--_bg);
+  color: var(--_muted);
+}
+
+.fy-grip:active {
+  cursor: grabbing;
+}
+
+.fy-card-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--_bg);
+  font-weight: 700;
+  color: #374151;
+}
+
+.fy-selected .fy-card-number {
+  background: var(--_primary);
+  color: #fff;
+}
+
+.fy-card-type {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.fy-chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--_bg);
+  font-size: .72rem;
+}
+
+.fy-chip-info {
+  background: var(--_primary-soft);
+  color: var(--_primary);
+}
+
+.fy-spacer {
+  flex: 1;
+}
+
+.fy-card-key {
+  font-size: .75rem;
+  color: var(--_muted);
+  background: none;
+}
+
+.fy-card-error {
+  color: var(--_danger);
+}
+
+/* La vista previa no es interactiva: el click selecciona la tarjeta. */
+.fy-card-preview {
+  pointer-events: none;
+}
+
+.fy-empty {
+  padding: 48px 16px;
+  text-align: center;
+  border: 2px dashed var(--_border);
+  border-radius: var(--_radius);
+  color: var(--_muted);
+  background: var(--_surface);
+}
+
+.fy-add-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  border: 2px dashed var(--_border);
+  border-radius: var(--_radius);
+  background: transparent;
+  color: var(--_muted);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+
+.fy-add-bottom:hover {
+  border-color: var(--_primary);
+  color: var(--_primary);
+  background: var(--_primary-soft);
+}
+
+/* ---------- Panel de propiedades ---------- */
+
+.fy-panel {
+  background: var(--_surface);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  box-shadow: var(--_shadow);
+  cursor: default;
+}
+
+.fy-narrow .fy-panel {
+  border-color: var(--_primary);
+  margin-top: -4px;
+}
+
+.fy-panel-empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--_muted);
+  font-size: 1.5rem;
+}
+
+.fy-panel-empty p {
+  margin: 8px 0 0;
+  font-size: .9rem;
+}
+
+.fy-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--_border);
+}
+
+.fy-panel-title {
+  font-weight: 700;
+}
+
+.fy-section {
+  padding: 14px 16px 4px;
+  border-bottom: 1px solid var(--_border);
+}
+
+.fy-section:last-of-type {
+  border-bottom: 0;
+}
+
+.fy-section-title {
+  margin-bottom: 10px;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--_muted);
+}
+
+.fy-section label {
+  margin-bottom: 4px;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.fy-section .form-group {
+  margin-bottom: 12px;
+}
+
+.fy-section > .custom-switch {
+  margin-bottom: 10px;
+}
+
+.fy-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.fy-mt {
+  margin-top: 10px;
+}
+
+.fy-hint {
+  margin-bottom: 8px;
+  font-size: .85rem;
+  color: var(--_muted);
+}
+
+.fy-mono {
+  font-family: SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .85rem;
+}
+
+.fy-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fy-add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 0;
+  margin-bottom: 8px;
+}
+
+.fy-column {
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--_border);
+  border-radius: 6px;
+  background: var(--_bg);
+}
+
+.fy-column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.fy-column-title {
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.fy-column .fy-option-list {
+  margin-bottom: 4px;
+}
+
+.fy-regex-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: .8rem;
+}
+
+.fy-regex-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 10px;
+  border: 1px solid var(--_border);
+  border-radius: 6px;
+  background: var(--_surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fy-regex-chip:hover {
+  border-color: var(--_primary);
+  background: var(--_primary-soft);
+}
+
+.fy-regex-chip span {
+  color: var(--_muted);
+}
+
+.fy-details {
+  margin-top: 6px;
+  font-size: .8rem;
+  color: var(--_muted);
+}
+
+.fy-details summary {
+  cursor: pointer;
+  color: var(--_primary);
+}
+
+.fy-details p {
+  margin: 6px 0;
+}
+
+.fy-details pre {
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--_bg);
+  white-space: pre-wrap;
+}
+
+.fy-panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid var(--_border);
+}
+
+.fy-panel-footer .btn,
+.fy-panel .btn-group .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---------- Modo prueba ---------- */
+
+.fy-test {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  background: var(--_surface);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  box-shadow: var(--_shadow);
+}
+
+/* ---------- Modal JSON ---------- */
+
+.fy-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(17, 24, 39, .45);
+}
+
+.fy-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  background: var(--_surface);
+  border-radius: var(--_radius);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .2);
+}
+
+.fy-modal-header,
+.fy-modal-footer {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+.fy-modal-header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--_border);
+}
+
+.fy-modal-header h5 {
+  margin: 0;
+}
+
+.fy-modal-body {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.fy-modal-footer {
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--_border);
+}
+
+.fy-modal-footer .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fy-debug {
+  margin-top: 16px;
+  font-size: .75rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+@media (max-width: 600px) {
+  .fy-editor {
+    padding: 0 8px 8px;
+  }
+
+  .fy-toolbar {
+    position: static;
+  }
+
+  .fy-row {
+    grid-template-columns: 1fr;
+  }
 }

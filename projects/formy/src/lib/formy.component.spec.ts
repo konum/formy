@@ -123,4 +123,94 @@ describe('FormyComponent (condiciones)', () => {
 
     expect(component.questions[1].visible).toBe(true);
   });
+
+  describe('tablas', () => {
+    const integrantes = () => question({
+      key: 'integrantes', label: 'Integrantes', controlType: 'table', min: 1, max: 2,
+      columns: [{ key: 'nombre', label: 'Nombre', controlType: 'textbox', required: true }]
+    });
+
+    it('agrega filas hasta el máximo y vuelca el valor como array de objetos', () => {
+      component.questions = [integrantes()];
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelectorAll('tbody tr').length).toBe(1);
+
+      const add = () => Array.from(el.querySelectorAll('button')).find(b => b.textContent.includes('Agregar fila'));
+      add().click();
+      fixture.detectChanges();
+      expect(el.querySelectorAll('tbody tr').length).toBe(2);
+      expect(add()).toBeUndefined();
+
+      const rows = component.form.get('integrantes') as FormArray;
+      rows.at(0).get('nombre').setValue('Ana');
+      rows.at(1).get('nombre').setValue('Luis');
+      expect(component.questions[0].value as any).toEqual([{ nombre: 'Ana' }, { nombre: 'Luis' }]);
+    });
+
+    it('una tabla oculta con celdas obligatorias no bloquea el formulario', () => {
+      component.questions = [
+        question({ key: 'acepta', label: 'Acepta', controlType: 'checkbox' }),
+        Object.assign(integrantes(), { condition: 'acepta=true' })
+      ];
+      fixture.detectChanges();
+      expect(component.form.valid).toBe(true);
+
+      component.form.controls['acepta'].setValue(true);
+      expect(component.form.valid).toBe(false);
+    });
+
+    it('permite condiciones sobre el número de filas', () => {
+      component.questions = [
+        integrantes(),
+        question({ key: 'nota', label: 'Nota', controlType: 'textbox', condition: 'integrantes>=2' })
+      ];
+      fixture.detectChanges();
+      expect(component.questions[1].visible).toBe(false);
+
+      const el: HTMLElement = fixture.nativeElement;
+      Array.from(el.querySelectorAll('button')).find(b => b.textContent.includes('Agregar fila')).click();
+      expect(component.questions[1].visible).toBe(true);
+    });
+  });
+
+  describe('accesibilidad', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const text = (ids: string) => ids.split(' ').map(id => document.getElementById(id)?.textContent.trim()).join(' | ');
+
+    it('un campo obligatorio informa que lo es, su ayuda y su error', () => {
+      component.questions = [
+        question({ key: 'nombre local', label: 'Nombre', controlType: 'textbox', type: 'text', required: true, placeholder: 'Como en la patente' })
+      ];
+      fixture.detectChanges();
+      const input = el().querySelector('input');
+      expect(el().textContent).toContain('son obligatorios');
+      expect(input.labels[0].textContent).toContain('Nombre');
+      expect(input.getAttribute('aria-required')).toBe('true');
+      expect(input.hasAttribute('aria-invalid')).toBe(false);
+      expect(text(input.getAttribute('aria-describedby'))).toBe('Como en la patente');
+
+      component.checkForm();
+      fixture.detectChanges();
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(text(input.getAttribute('aria-describedby'))).toBe('Como en la patente | Este campo es obligatorio');
+    });
+
+    it('los grupos toman el nombre de la pregunta y no dejan etiquetas sin control', () => {
+      const options = [{ key: 'Uno', value: false }];
+      component.questions = [
+        question({ key: 'esc', label: 'Evalúa', controlType: 'scale', min: 1, max: 3, required: true }),
+        question({ key: 'mul', label: 'Elige', controlType: 'multiple', options }),
+        question({ key: 'tab', label: 'Integrantes', controlType: 'table', min: 1, columns: [{ key: 'n', label: 'Nombre', controlType: 'textbox', required: true }] })
+      ];
+      fixture.detectChanges();
+      const names = Array.from(el().querySelectorAll('[role=radiogroup], [role=group], table'))
+        .map(g => text(g.getAttribute('aria-labelledby')));
+      expect(names[0]).toContain('Evalúa');
+      expect(names[1]).toContain('Elige');
+      expect(names[2]).toContain('Integrantes');
+      expect(Array.from(el().querySelectorAll('label')).every(l => !!l.control)).toBe(true);
+      expect(el().querySelector('td input').getAttribute('aria-label')).toBe('Nombre, fila 1');
+    });
+  });
 });
